@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { execSync } from 'child_process';
 import { guideData } from '@/app/guide/data/guide-data';
+import { seriesCases } from '@/app/odin-tovar-6-auditoriy/data/series-data';
 
 export const dynamic = 'force-static';
 
@@ -66,6 +67,7 @@ const staticRoutes: StaticRoute[] = [
   { path: '/vizualny-audit', sources: ['src/app/vizualny-audit'], priority: 0.8, changeFrequency: 'weekly' },
   { path: '/infografika', sources: ['src/app/infografika'], priority: 0.7, changeFrequency: 'weekly' },
   { path: '/guide', sources: ['src/app/guide/page.tsx'], priority: 0.8, changeFrequency: 'weekly' },
+  { path: '/odin-tovar-6-auditoriy', sources: ['src/app/odin-tovar-6-auditoriy'], priority: 0.8, changeFrequency: 'weekly' },
   { path: '/support', sources: ['src/app/support'], priority: 0.4, changeFrequency: 'monthly' },
   { path: '/terms', sources: ['src/app/terms'], priority: 0.2, changeFrequency: 'yearly' },
   { path: '/privacy', sources: ['src/app/privacy'], priority: 0.2, changeFrequency: 'yearly' },
@@ -105,5 +107,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Если данные корпуса недоступны (например, на этапе сборки), пропускаем.
   }
 
-  return [...pages, ...guidePages];
+  // Кейсы серии «Один товар — 6 аудиторий»: дата по git-истории папки серии.
+  let seriesPages: MetadataRoute.Sitemap = [];
+  try {
+    const seriesDate = gitDate(['src/app/odin-tovar-6-auditoriy']);
+    seriesPages = seriesCases.map((c) =>
+      entry(`/odin-tovar-6-auditoriy/${c.slug}`, seriesDate, 0.7, 'monthly'),
+    );
+  } catch {
+    // данные серии недоступны — пропускаем
+  }
+
+  return [...pages, ...seriesPages, ...guidePages];
 }

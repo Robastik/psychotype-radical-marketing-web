@@ -19,6 +19,7 @@ import * as VizualnyAudit from '../vizualny-audit/page';
 import * as Wildberries from '../wildberries/page';
 import * as Ozon from '../ozon/page';
 import * as GuideIndex from '../guide/page';
+import * as SeriesHub from '../odin-tovar-6-auditoriy/page';
 import * as Support from '../support/page';
 import * as Terms from '../terms/page';
 import * as Privacy from '../privacy/page';
@@ -59,6 +60,7 @@ const routes: Array<{ path: string; mod: RouteModule }> = [
   { path: '/wildberries', mod: Wildberries },
   { path: '/ozon', mod: Ozon },
   { path: '/guide', mod: GuideIndex },
+  { path: '/odin-tovar-6-auditoriy', mod: SeriesHub },
   { path: '/support', mod: Support },
   { path: '/terms', mod: Terms },
   { path: '/privacy', mod: Privacy },
@@ -159,6 +161,78 @@ describe("метаданные статей справочника", () => {
     })) as Metadata;
 
     expect(canonicalOf(meta)).toBeUndefined();
+  });
+});
+
+describe("серия «один товар — 6 аудиторий»", () => {
+  it("кейс канонизируется на собственный URL, og — по файловому соглашению", async () => {
+    const { generateMetadata } = await import("../odin-tovar-6-auditoriy/[case]/page");
+    const meta = (await generateMetadata({
+      params: Promise.resolve({ case: "termos" }),
+    })) as Metadata;
+
+    expect(canonicalOf(meta)).toBe(`${SITE_ORIGIN}/odin-tovar-6-auditoriy/termos`);
+    // images в metadata нет намеренно: работает ./opengraph-image.tsx
+    expect(ogImages(meta)).toEqual([]);
+  });
+
+  it("несуществующий кейс не притворяется главной", async () => {
+    const { generateMetadata } = await import("../odin-tovar-6-auditoriy/[case]/page");
+    const meta = (await generateMetadata({
+      params: Promise.resolve({ case: "net-takogo-keysa" }),
+    })) as Metadata;
+
+    expect(canonicalOf(meta)).toBeUndefined();
+  });
+
+  it("у каждого лица полная колода: ось, архетипы, радикал, 6 слоёв, промт", async () => {
+    const { seriesCases } = await import("../odin-tovar-6-auditoriy/data/series-data");
+    expect(seriesCases.length).toBeGreaterThan(0);
+
+    for (const c of seriesCases) {
+      expect(c.faces.length).toBe(6);
+      for (const f of c.faces) {
+        expect(f.axes.length).toBeGreaterThanOrEqual(2);
+        expect(f.archetypeBase.length).toBeGreaterThan(0);
+        expect(f.archetypeShade.length).toBeGreaterThan(0);
+        expect(f.radical.length).toBeGreaterThan(0);
+        expect(f.layers.map((l) => l.name)).toEqual([
+          "Хроматика", "Морфология", "Типографика",
+          "Архитектоника", "Графика", "Сюжет",
+        ]);
+        for (const l of f.layers) {
+          expect(l.should.length).toBeGreaterThan(10);
+          expect(l.shouldNot.length).toBeGreaterThan(5);
+        }
+        expect(f.offer.length).toBeGreaterThan(5);
+        expect(f.prompt.length).toBeGreaterThan(100);
+      }
+    }
+  });
+
+  it("каждая картинка лица лежит в public", async () => {
+    const fs = await import("fs");
+    const path = await import("path");
+    const { seriesCases } = await import("../odin-tovar-6-auditoriy/data/series-data");
+    const publicDir = path.resolve(__dirname, "..", "..", "..", "public");
+
+    for (const c of seriesCases) {
+      for (const f of c.faces) {
+        expect(fs.existsSync(path.join(publicDir, f.image))).toBe(true);
+      }
+    }
+  });
+
+  it("кейсы серии в sitemap", async () => {
+    const buildSitemap = (await import('../sitemap')).default;
+    const entries = await buildSitemap();
+    const { seriesCases } = await import("../odin-tovar-6-auditoriy/data/series-data");
+    const urls = entries.map((e) => e.url);
+
+    expect(urls).toContain(`${SITE_ORIGIN}/odin-tovar-6-auditoriy`);
+    for (const c of seriesCases) {
+      expect(urls).toContain(`${SITE_ORIGIN}/odin-tovar-6-auditoriy/${c.slug}`);
+    }
   });
 });
 
