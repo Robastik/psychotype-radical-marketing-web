@@ -762,6 +762,58 @@ function assignSlugs(docs) {
   }
 }
 
+/**
+ * Оглавление строится из строк `**Раздел:** Раздел → Подраздел`, и до 10.12.2026
+ * группы находили по **посимвольному совпадению названия**. Опечатка в одном
+ * документе («I.1 Введение…» рядом с «I.1 Что происходит…») создавала вторую
+ * группу с тем же кодом I.1: на /guide и в сайдбаре всех 112 страниц появлялись
+ * два подраздела с одним номером, а нумерация внутри секции разрывалась
+ * (I.2.2 оказывался после I.2.5). Ниже — группировка по объявленному **номеру**,
+ * а название становится только подписью: вариант-дубль теперь физически не может
+ * завести новый блок, он лишь проигрывает голосованию за подпись.
+ */
+const SUBSECTION_NUMBER_RE = /^([IVX]+)\s*\.\s*(\d+)/;
+
+function subsectionIdentity(doc) {
+  const parts = doc.section.split(" → ");
+  const label = (parts[1] || "").trim();
+  const declared = label.match(SUBSECTION_NUMBER_RE);
+  const codePrefix = doc.code.split(".").slice(0, 2).join(".");
+  if (declared) {
+    // Объявлен номер — он и есть идентичность группы. Название группы может
+    // покрывать несколько префиксов кодов («IV.2–IV.4 Независимость»).
+    return { key: `${declared[1]}.${declared[2]}`, code: `${declared[1]}.${declared[2]}`, label };
+  }
+  if (label) {
+    // Название без номера — группировка по нему (квадранты архетипов IV),
+    // код группы берётся от первого по коду документа.
+    return { key: `name:${label.toLocaleLowerCase("ru")}`, code: codePrefix, label };
+  }
+  return { key: `code:${codePrefix}`, code: codePrefix, label: "" };
+}
+
+// Подпись группы — самое частое объявленное название; при равенстве — название
+// документа с наименьшим кодом (docs уже отсортированы по коду).
+function pickLabel(entries, fallbackTitle) {
+  const counts = new Map();
+  for (const e of entries) {
+    if (!e.label) continue;
+    const prev = counts.get(e.label);
+    counts.set(e.label, prev ? { n: prev.n + 1, first: prev.first } : { n: 1, first: entries.indexOf(e) });
+  }
+  if (counts.size === 0) return fallbackTitle;
+  if (counts.size > 1) {
+    const ranked = [...counts.entries()].sort((a, b) => b[1].n - a[1].n || a[1].first - b[1].first);
+    const loser = ranked[1];
+    console.warn(
+      `⚠ подраздел ${entries[0].code}: название объявлено по-разному — ` +
+      `взято «${ranked[0][0]}» (${ranked[0][1].n} из ${entries.length}), отвергнуто «${loser[0]}» (${loser[1].n}). ` +
+      `Файлы: ${entries.map((e) => e.file).join(", ")}`
+    );
+  }
+  return [...counts.entries()].sort((a, b) => b[1].n - a[1].n || a[1].first - b[1].first)[0][0];
+}
+
 function buildSectionTree(docs) {
   const sections = [];
   const byCode = {};
@@ -772,9 +824,7 @@ function buildSectionTree(docs) {
     bySlug[doc.slug] = doc;
     let section = sections.find((s) => s.code === doc.sectionCode);
 
-    const sectionParts = doc.section.split(" → ");
-    const sectionTitle = sectionParts[0] || doc.section;
-    const subsectionTitle = sectionParts[1] || sectionTitle;
+    const sectionTitle = doc.section.split(" → ")[0] || doc.section;
 
     if (!section) {
       section = {
@@ -782,33 +832,96 @@ function buildSectionTree(docs) {
         title: sectionTitle,
         docs: [],
         subsections: [],
+        _groups: new Map(),
+        _titles: new Map(),
       };
       sections.push(section);
     }
     section.docs.push(doc);
+    section._titles.set(sectionTitle, (section._titles.get(sectionTitle) || 0) + 1);
 
-    const parts = doc.code.split(".");
-    const subsectionCode = parts.slice(0, 2).join(".");
-    // Группировка подразделов: если в «Раздел:» объявлено название подраздела —
-    // группируем по нему (квадранты секции IV: «Независимость» и т.п. содержат
-    // документы с разными префиксами кодов IV.2–IV.4), иначе — по префиксу кода.
-    let subsection = sectionParts[1]
-      ? section.subsections.find((s) => s.title === subsectionTitle)
-      : section.subsections.find((s) => s.code === subsectionCode);
-    if (!subsection) {
-      subsection = {
-        code: subsectionCode,
-        title: subsectionTitle,
-        docs: [],
-      };
-      section.subsections.push(subsection);
+    const id = subsectionIdentity(doc);
+    let group = section._groups.get(id.key);
+    if (!group) {
+      group = { code: id.code, entries: [] };
+      section._groups.set(id.key, group);
     }
-    subsection.docs.push(doc);
+    group.entries.push({ ...id, file: doc.file, doc });
   }
 
-  // Sort subsections by their code (e.g., I.1, I.2, I.10).
   for (const section of sections) {
+    // Название секции: большинство объявивших себя документов, расхождение —
+    // ошибка сборки. Тише не становится: «Раздел:» уходит в хлебные крошки
+    // (Breadcrumbs.tsx), в бейдж OG-превью и в seo.keywords.
+    if (section._titles.size > 1) {
+      const variants = [...section._titles]
+        .sort((a, b) => b[1] - a[1])
+        .map(([t, n]) => `«${t}» ×${n}`)
+        .join(" | ");
+      throw new Error(
+        `Секция ${section.code}: документы объявляют разное название секции — ${variants}. ` +
+        `Файлы: ${section.docs.map((d) => d.file).join(", ")}`
+      );
+    }
+    section.title = [...section._titles.keys()][0];
+
+    const groups = [...section._groups.values()];
+    section.subsections = groups.map((g) => ({
+      code: g.code,
+      title: pickLabel(g.entries, section.title),
+      docs: g.entries.map((e) => e.doc),
+    }));
+
+    // Код подразделения — ключ навигации и React-ключ на /guide и в сайдбаре.
+    const seen = new Map();
+    for (const sub of section.subsections) {
+      if (seen.has(sub.code)) {
+        throw new Error(
+          `Секция ${section.code}: двойной номер подразделения ${sub.code} — ` +
+          `«${seen.get(sub.code).title}» {${seen.get(sub.code).docs.map((d) => d.code)}} и ` +
+          `«${sub.title}» {${sub.docs.map((d) => d.code)}}. ` +
+          `Уравняйте строку «**Раздел:**» в этих документах.`
+        );
+      }
+      seen.set(sub.code, sub);
+    }
+    // docs внутри группы приходят уже отсортированными по коду (docs.sort в main),
+    // но порядок групп задаём явно, поэтому сортировка и ниже по коду.
     section.subsections.sort((a, b) => compareCodes(a.code, b.code));
+
+    // Нумерация в секции должна читаться сверху вниз без откатов: этот пункт
+    // ловит «сиротский» документ, утянувший группу в конец секции.
+    const flat = section.subsections.flatMap((s) => s.docs.map((d) => d.code));
+    for (let i = 1; i < flat.length; i++) {
+      if (compareCodes(flat[i - 1], flat[i]) > 0) {
+        throw new Error(
+          `Секция ${section.code}: нумерация идёт вразноброс — ${flat[i - 1]} стоит перед ${flat[i]} ` +
+          `(подраздел «${section.subsections.find((s) => s.docs.some((d) => d.code === flat[i])).title}»). ` +
+          `Обычно это подраздел, объявленный под чужим номером.`
+        );
+      }
+    }
+
+    // Префиксы кодов документов секции идут без провалов: дыра вроде III.5 при
+    // живых III.6 означает, что документ переехал, а его группу не переименовали.
+    // Стартовать разрешено и с 0 (вход секции), и с 1 — оба варианта легальны,
+    // но только один на секцию (уникальность кодов групп выше это и сторожит).
+    const prefixes = section.docs
+      .map((d) => parseInt(d.code.split(".")[1], 10))
+      .filter((n) => Number.isFinite(n))
+      .sort((a, b) => a - b);
+    const uniqNums = [...new Set(prefixes)];
+    for (let i = 1; i < uniqNums.length; i++) {
+      if (uniqNums[i] !== uniqNums[i - 1] + 1) {
+        throw new Error(
+          `Секция ${section.code}: пропущен подраздел ${section.code}.${uniqNums[i - 1] + 1} ` +
+          `(есть ${uniqNums.join(", ")})`
+        );
+      }
+    }
+
+    delete section._groups;
+    delete section._titles;
   }
 
   return { sections, byCode, bySlug };
@@ -872,6 +985,32 @@ function enrichReadMoreLabels(docs) {
   }
 }
 
+/**
+ * Ссылки вида `[КОД]` / `[→ КОД]` резолвятся только если код есть в корпусе:
+ * parseInline() на неизвестный код отдаёт обычный текст, guideDocUrl() — /guide.
+ * То есть опечатка в чужом «**Читайте также:**» не ломает сборку, а тихо лишает
+ * статью перехода — ровно тот класс, из-за которого в 2026-10 чинили 80 мёртвых
+ * ссылок в справочнике. Здесь он становится ошибкой сборки.
+ */
+const REF_RE = /\[\s*(?:[→>]\s*)?([IVX]{1,3}\.\d{1,2}(?:\.\d{1,2})?)\s*(?:[–-]\s*[IVX]{1,3}\.?\d{1,2})?\]/g;
+
+function validateCrossLinks(rawDocs, validCodes) {
+  const dangling = [];
+  for (const { file, content } of rawDocs) {
+    // Метаданные (первые строки) не содержат перекрёстных ссылок, тело — содержит.
+    for (const m of content.matchAll(REF_RE)) {
+      if (!validCodes.has(m[1])) dangling.push(`${file}: [${m[1]}]`);
+    }
+  }
+  if (dangling.length) {
+    throw new Error(
+      `Неразрешимые перекрёстные ссылки на документы корпуса (${dangling.length}):\n  ` +
+      dangling.join("\n  ") +
+      "\nТакой код не соберётся в ссылку: «Читайте также» потеряет переход молча."
+    );
+  }
+}
+
 async function main() {
 
   const files = await fs.readdir(DOCS_DIR);
@@ -888,6 +1027,12 @@ async function main() {
   const docs = rawDocs.map((d) =>
     parseDocFile(d.content, validCodes, path.join(DOCS_DIR, d.file))
   );
+  // Имя исходника нужно только в сообщениях об ошибках сборки: несъёмое поле,
+  // чтобы не уезжать в клиентский бандл вместе с остальными данными.
+  rawDocs.forEach((d, i) =>
+    Object.defineProperty(docs[i], "file", { value: d.file, enumerable: false, writable: true })
+  );
+  validateCrossLinks(rawDocs, validCodes);
   docs.sort((a, b) => compareCodes(a.code, b.code));
   enrichReadMoreLabels(docs);
   assignSlugs(docs);

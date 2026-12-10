@@ -7,6 +7,7 @@ import Footer from "@/app/components/Footer";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { guideData } from "@/app/guide/data/guide-data";
 import GuideSidebar from "@/app/guide/components/GuideSidebar";
+import { isEchoSubsection, subsectionKey } from "@/lib/guide-toc";
 import styles from "../guide.module.css";
 
 /**
@@ -41,8 +42,10 @@ export default function GuideIndexView() {
                   <h2 className={styles.indexCardTitle}>{section.title}</h2>
                   <ul className={styles.indexDocList}>
                     {section.subsections.map((subsection) => (
-                      <li key={subsection.code}>
-                        <div className={styles.indexSubsectionTitle}>{subsection.title}</div>
+                      <li key={subsectionKey(subsection)}>
+                        {!isEchoSubsection(subsection) && (
+                          <div className={styles.indexSubsectionTitle}>{subsection.title}</div>
+                        )}
                         <ul className={styles.indexSubsectionDocList}>
                           {subsection.docs.map((doc) => (
                             <li key={doc.code}>
