@@ -3,28 +3,26 @@
 import Link from "next/link";
 import styles from "../guide.module.css";
 import type { GuideBlock } from "@/app/guide/data/types";
-
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .slice(0, 60);
-}
+import { buildHeadingAnchors } from "@/lib/guide-toc";
 
 interface TableOfContentsProps {
   blocks: GuideBlock[];
 }
 
 export default function TableOfContents({ blocks }: TableOfContentsProps) {
+  // Индексы считаем по всему массиву блоков — так же, как MarkdownRenderer,
+  // иначе id из оглавления разойдётся с id в тексте.
+  const anchors = buildHeadingAnchors(blocks);
   const headings = blocks
-    .filter((block): block is Extract<GuideBlock, { type: "heading" }> =>
-      block.type === "heading" && block.level >= 2 && block.level <= 3
+    .map((block, index) => ({ block, index }))
+    .filter(
+      ({ block }) =>
+        block.type === "heading" && block.level >= 2 && block.level <= 3
     )
-    .map((block) => ({
-      text: block.text,
-      level: block.level,
-      id: slugify(block.text),
+    .map(({ block, index }) => ({
+      text: (block as Extract<GuideBlock, { type: "heading" }>).text,
+      level: (block as Extract<GuideBlock, { type: "heading" }>).level,
+      id: anchors.get(index) ?? `h-${index}`,
     }));
 
   if (headings.length === 0) return null;

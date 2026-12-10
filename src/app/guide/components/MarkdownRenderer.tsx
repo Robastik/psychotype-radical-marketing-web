@@ -7,15 +7,8 @@ import {
   type GuideBlock,
 } from "@/app/guide/data/types";
 import { guideDocUrl } from "@/app/guide/data/guide-data";
+import { buildHeadingAnchors } from "@/lib/guide-toc";
 import styles from "../guide.module.css";
-
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .slice(0, 60);
-}
 
 function InlineRenderer({ segments }: { segments: InlineSegment[] }) {
   return (
@@ -56,11 +49,15 @@ function InlineRenderer({ segments }: { segments: InlineSegment[] }) {
 function HeadingBlock({
   level,
   text,
+  id,
 }: {
   level: number;
   text: string;
+  id: string;
 }) {
-  const id = slugify(text);
+  // id приходит из buildHeadingAnchors() всего документа — тот же источник, что
+  // у оглавления «На странице» (TableOfContents). Иначе две копии одной функции
+  // разъезжаются, и якорь ссылается не на свой заголовок.
   const HeadingTag = `h${Math.min(level, 6)}` as React.ElementType;
   return (
     <HeadingTag id={id} className={styles.heading}>
@@ -233,12 +230,20 @@ function ReadMoreBlock({
 }
 
 export default function MarkdownRenderer({ blocks }: { blocks: GuideBlock[] }) {
+  const anchors = buildHeadingAnchors(blocks);
   return (
     <>
       {blocks.map((block, index) => {
         switch (block.type) {
           case "heading":
-            return <HeadingBlock key={index} level={block.level} text={block.text} />;
+            return (
+              <HeadingBlock
+                key={index}
+                level={block.level}
+                text={block.text}
+                id={anchors.get(index) ?? `h-${index}`}
+              />
+            );
           case "paragraph":
             return <ParagraphBlock key={index} content={block.content} />;
           case "list":
