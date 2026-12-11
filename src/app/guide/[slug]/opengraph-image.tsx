@@ -29,7 +29,7 @@ export default async function ArticleOgImage({
   }
   const titleSize = title.length > 70 ? 44 : title.length > 48 ? 52 : 62;
 
-  // Секция без подраздела: «V. Визуальный паспорт: декодер → V.2 …» → «V. Визуальный паспорт: декодер»
+  // Секция без подраздела: «V. Визуальный паспорт: декодер → V.3 …» → «V. Визуальный паспорт: декодер»
   const section = (doc?.section || "Справочник").split(" → ")[0].toUpperCase();
 
   return new ImageResponse(
