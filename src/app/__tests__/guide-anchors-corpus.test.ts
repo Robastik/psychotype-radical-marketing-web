@@ -77,7 +77,7 @@ const hasData = fs.existsSync(DATA_FILE);
     expect(echoed.length).toBeGreaterThanOrEqual(7);
     expect(echoed).toContain("III/III.2");
     expect(echoed).toContain("IX/IX.4");
-    // «V.8 Evidence-блоки» добавляет смысл — скрывать нельзя
-    expect(echoed).not.toContain("V/V.8");
+    // «V.9 Evidence-блоки» добавляет смысл — скрывать нельзя
+    expect(echoed).not.toContain("V/V.9");
   });
 });

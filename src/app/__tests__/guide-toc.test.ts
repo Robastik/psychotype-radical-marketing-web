@@ -114,13 +114,13 @@ describe("isEchoSubsection", () => {
 
   it("сохраняет заголовок, если он добавляет смысл", () => {
     expect(
-      isEchoSubsection(sub("V.8", "V.8 Evidence-блоки", [
-        doc("V.8.1", "Словарь формулировок evidence-блоков"),
+      isEchoSubsection(sub("V.9", "V.9 Evidence-блоки", [
+        doc("V.9.1", "Словарь формулировок evidence-блоков"),
       ]))
     ).toBe(false);
     expect(
-      isEchoSubsection(sub("V.9", "V.9 Кейсы разбора", [
-        doc("V.9.1", "Кейс: когда комфорт «хороший», а вердикт «противоречит»"),
+      isEchoSubsection(sub("V.10", "V.10 Кейсы разбора", [
+        doc("V.10.1", "Кейс: когда комфорт «хороший», а вердикт «противоречит»"),
       ]))
     ).toBe(false);
   });

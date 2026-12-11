@@ -83,7 +83,7 @@ function significantWords(text: string): string[] {
  * документ, — эхо: в сайдбаре и на /guide строка печатается дважды
  * («III.1 ПАРАНОЙЯЛЬНЫЙ: покупатель-Цель» и ниже та же ссылка). Такой заголовок
  * группы убираем, ссылка остаётся. Порог — общее слово или Jaccard ≥ 0.4:
- * ниже порога названия уже разные («V.8 Evidence-блоки» vs «Словарь
+ * ниже порога названия уже разные («V.9 Evidence-блоки» vs «Словарь
  * формулировок evidence-блоков») и заголовок нужен.
  */
 export function isEchoSubsection(subsection: GuideSubsection): boolean {
