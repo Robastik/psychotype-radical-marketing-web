@@ -65,46 +65,28 @@ export function buildHeadingAnchors(blocks: GuideBlock[]): Map<number, string> {
   return anchors;
 }
 
-const STOP_WORDS = new Set([
-  "как", "это", "для", "что", "и", "в", "на", "не", "с", "по", "от", "из",
-  "или", "же", "бы", "при", "все", "весь", "один", "другой", "сам", "уже",
-]);
-
-function significantWords(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .split(/\s+/)
-    .filter((w) => w.length > 2 && !STOP_WORDS.has(w));
-}
-
 /**
- * Подраздел из одного документа, озаглавленный той же фразой, что и сам
- * документ, — эхо: в сайдбаре и на /guide строка печатается дважды
- * («III.1 ПАРАНОЙЯЛЬНЫЙ: покупатель-Цель» и ниже та же ссылка). Такой заголовок
- * группы убираем, ссылка остаётся. Порог — общее слово или Jaccard ≥ 0.4:
- * ниже порога названия уже разные («V.9 Evidence-блоки» vs «Словарь
- * формулировок evidence-блоков») и заголовок нужен.
+ * Подраздел из одной статьи, где статья несёт код подразделения, — эхо: строка
+ * заголовка и строка ссылки совпадают («V.5» над «V.5 Блок АРХЕТИПЫ»), и в
+ * сайдбаре она печатается дважды. Такой заголовок группы убираем, ссылка
+ * остаётся.
+ *
+ * Правило структурное, а не лексическое (с 14.12.2026). раньше подпись гасилась
+ * по совпадению слов с порогом Jaccard ≥ 0.4, и корпус жил по обе стороны
+ * порога: «V.9 Evidence-блоки» vs «Словарь формулировок evidence-блоков» —
+ * подпись нужна, «V.4 Блок СМЫСЛЫ» vs «Блок СМЫСЛЫ в паспорте» — нет. Ошибка
+ * в пороге стоила либо дубля строки, либо потерянного заголовка группы. Теперь
+ * уровень задаётся нумерацией: `X.Y` у единственной статьи — это сама группа,
+ * `X.Y.Z` — часть группы с подписью. Сборщик (`buildSectionTree` в
+ * scripts/build-guide-data.mjs) не даёт уровням перепутаться, поэтому сравнивать
+ * тексты больше не нужно.
+ *
+ * Группа-контейнер остаётся с подписью: «V.9 Evidence-блоки» со статьёй `V.9.1`
+ * — это обещание новых статей (в спеке V.9.2), а не дубль.
  */
 export function isEchoSubsection(subsection: GuideSubsection): boolean {
   if (subsection.docs.length !== 1) return false;
-  const heading = subsection.title.replace(/^[IVX]+\s*[.–-]\s*/i, "").replace(/\s+/g, " ").trim();
-  const doc = subsection.docs[0];
-  const a = significantWords(heading);
-  const b = significantWords(doc.shortTitle);
-  if (!a.length || !b.length) return false;
-
-  const A = new Set(a);
-  const B = new Set(b);
-  let inter = 0;
-  for (const w of A) if (B.has(w)) inter++;
-  const union = new Set([...A, ...B]).size || 1;
-
-  const aText = a.join(" ");
-  const bText = b.join(" ");
-  const contained = aText.includes(bText) || bText.includes(aText);
-
-  return contained || inter / union >= 0.4;
+  return subsection.docs[0].code.trim() === subsection.code.trim();
 }
 
 /**

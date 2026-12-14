@@ -57,13 +57,33 @@ const hasData = fs.existsSync(DATA_FILE);
     }
   });
 
-  it("номер подразделения в подписи совпадает с его кодом либо накрывает его диапазоном", async () => {
+  it("подпись подразделения начинается с его кода и не задаётся диапазоном", async () => {
     const { guideData } = await import("../guide/data/guide-data");
     for (const section of guideData.sections) {
       for (const sub of section.subsections) {
-        const m = sub.title.match(/^([IVX]+)\.(\d+)(?:[–-]\s*[IVX]*\.?(\d+))?\s/);
-        if (!m) continue; // квадранты с чисто смысловой подписью допускаются
+        const m = sub.title.match(/^([IVX]+)\.(\d+)(\s*[–-]\s*[IVX]*\.?\d+)?/);
+        if (!m) continue; // чисто смысловые подписи допускаются
         expect(`${m[1]}.${m[2]}`).toBe(sub.code);
+        // «IV.2–IV.4 Независимость» рисовал в оглавлении несуществующий пункт:
+        // номер из подписи не совпадал ни с одной статьёй.
+        expect(m[3]).toBeUndefined();
+      }
+    }
+  });
+
+  // Уровень статьи задаёт правило гашения подписи (см. isEchoSubsection), поэтому
+  // он должен быть единообразен во всём корпусе, а не в одной секции.
+  it("структура оглавления единая: якорь `X.Y` или дети `X.Y.Z`", async () => {
+    const { guideData } = await import("../guide/data/guide-data");
+    for (const section of guideData.sections) {
+      for (const sub of section.subsections) {
+        if (sub.docs.length >= 2) {
+          // Статья с кодом группы погасила бы подпись и оставила соседей без родителя.
+          expect(sub.docs.some((d) => d.code === sub.code)).toBe(false);
+        }
+        for (const d of sub.docs) {
+          expect(d.code === sub.code || d.code.startsWith(sub.code + ".")).toBe(true);
+        }
       }
     }
   });
@@ -73,11 +93,35 @@ const hasData = fs.existsSync(DATA_FILE);
     const echoed = guideData.sections.flatMap((s) =>
       s.subsections.filter(isEchoSubsection).map((x) => `${s.code}/${x.code}`)
     );
-    // III.2…III.8 (7 персоналий) + повторы входа/справочного аппарата
-    expect(echoed.length).toBeGreaterThanOrEqual(7);
-    expect(echoed).toContain("III/III.2");
-    expect(echoed).toContain("IX/IX.4");
-    // «V.9 Evidence-блоки» добавляет смысл — скрывать нельзя
+    // III.2…III.8 (7 персоналий), вход IV.1 и одиночные статьи V + справочный аппарат
+    expect(echoed).toEqual(
+      expect.arrayContaining([
+        "III/III.2", "III/III.8", "IV/IV.1", "V/V.1", "V/V.2",
+        "V/V.5", "V/V.6", "V/V.7", "IX/IX.4",
+      ])
+    );
+    // Группы-контейнеры (V.9 Evidence-блоки, V.10 Кейсы разбора) скрывать нельзя:
+    // в них запланированы следующие статьи, подпись задаёт уровень.
     expect(echoed).not.toContain("V/V.9");
+    expect(echoed).not.toContain("V/V.10");
+    expect(echoed).toHaveLength(18);
+  });
+
+  it("ни одна видимая строка оглавления не печатается дважды", async () => {
+    const { guideData } = await import("../guide/data/guide-data");
+    const dupes: string[] = [];
+    for (const section of guideData.sections) {
+      for (const sub of section.subsections) {
+        if (isEchoSubsection(sub)) continue;
+        for (const d of sub.docs) {
+          // Компоненты печатают заголовок группы как `sub.title`, а ссылку —
+          // как `${doc.code} ${doc.shortTitle}`. Совпадение = дубль строки.
+          if (sub.title.trim() === `${d.code} ${d.shortTitle}`.trim()) {
+            dupes.push(`${section.code}/${sub.code}: «${sub.title}»`);
+          }
+        }
+      }
+    }
+    expect(dupes).toEqual([]);
   });
 });

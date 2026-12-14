@@ -13,6 +13,11 @@
         "source": "/methodology",
         "destination": "/guide",
         "type": 301
+      },
+      {
+        "source": "/guide/kak-ustroen-atlas-arhetipov",
+        "destination": "/guide/vvedenie-v-arhetipy-brenda",
+        "type": 301
       }
     ],
     "rewrites": [

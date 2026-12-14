@@ -17,9 +17,10 @@ export default function GuideSidebar({ currentCode }: GuideSidebarProps) {
           <div className={styles.sidebarSectionTitle}>{section.title}</div>
           {section.subsections.map((subsection) => (
             <div key={subsectionKey(subsection)} className={styles.sidebarSubsection}>
-              {/* Подраздел из одного документа с тем же названием, что и у статьи
-                  (III.1…III.7), печатал одну строку дважды — заголовок скрываем,
-                  ссылка остаётся. */}
+              {/* Если единственная статья подразделения несёт его код (III.2…III.8,
+                  IV.1, V.1…), заголовок группы повторяет строку ссылки — печатаем
+                  только ссылку. Группа-контейнер (V.9 со статьёй V.9.1) остаётся
+                  с заголовком: уровень задан нумерацией, а не похожими словами. */}
               {!isEchoSubsection(subsection) && (
                 <div className={styles.sidebarSubsectionTitle}>{subsection.title}</div>
               )}
