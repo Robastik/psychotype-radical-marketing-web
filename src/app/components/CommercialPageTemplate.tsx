@@ -5,6 +5,7 @@ import Header from "./Header";
 import Footer from "./Footer";
 import Breadcrumbs from "./Breadcrumbs";
 import { FaqJsonLd } from "@/app/guide/components/GuideJsonLd";
+import { badgeServices } from "@/app/services/registry";
 
 interface Benefit {
   icon: string;
@@ -46,12 +47,14 @@ interface ContentPoint {
   text: string;
 }
 
-/** Произвольный смысловой блок: заголовок + абзацы + карточки-пункты. */
+/** Произвольный смысловой блок: заголовок + абзацы + карточки-пункты + ссылка. */
 interface ContentSection {
   title: string;
   subtitle?: string;
   paragraphs?: string[];
   points?: ContentPoint[];
+  /** Тематическая ссылка (обычно в справочник) — печатается после абзацев. */
+  link?: SourceLink;
 }
 
 interface SpecTable {
@@ -102,6 +105,11 @@ interface CommercialPageTemplateProps {
   promptPack?: PromptPackBlock;
   /** Первоисточники (документация площадок и т.п.) — сигнал E-E-A-T. */
   sources?: { title: string; items: SourceLink[] };
+  /**
+   * slug услуги из реестра, если эта страница — услуга. Ряд бейжей под hero
+   * исключает текущую страницу и подсвечивает её, если она в реестре.
+   */
+  currentService?: string;
 }
 
 export default function CommercialPageTemplate({
@@ -122,6 +130,7 @@ export default function CommercialPageTemplate({
   checklist,
   promptPack,
   sources,
+  currentService,
 }: CommercialPageTemplateProps) {
   return (
     <div className="page-wrapper">
@@ -151,6 +160,22 @@ export default function CommercialPageTemplate({
             </div>
           </div>
         </section>
+
+        {/* Переключение между услугами — бейджи под hero (реестр услуг) */}
+        {badgeServices.length > 0 && (
+          <nav className="container services-nav" aria-label="Инструменты eyeCARD">
+            <span className="technical-data services-nav-caption">Инструменты:</span>
+            {badgeServices.map((service) => (
+              <Link
+                key={service.path}
+                href={service.path}
+                className={`services-badge${currentService === service.path ? " active" : ""}`}
+              >
+                {service.label}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         {/* Lead — постановка задачи под интент страницы */}
         {lead && (
@@ -233,6 +258,11 @@ export default function CommercialPageTemplate({
                 {text}
               </p>
             ))}
+            {section.link && (
+              <p style={{ fontSize: "15px", maxWidth: "820px", marginBottom: "16px" }}>
+                <Link href={section.link.href}>{section.link.label}</Link>
+              </p>
+            )}
             {section.points && (
               <div className="steps-grid">
                 {section.points.map((point, i) => (

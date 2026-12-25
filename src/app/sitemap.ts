@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { execSync } from 'child_process';
 import { guideData } from '@/app/guide/data/guide-data';
 import { seriesCases } from '@/app/odin-tovar-6-auditoriy/data/series-data';
+import { services } from '@/app/services/registry';
 
 export const dynamic = 'force-static';
 
@@ -76,6 +77,19 @@ const staticRoutes: StaticRoute[] = [
   { path: '/consent', sources: ['src/app/consent'], priority: 0.1, changeFrequency: 'yearly' },
 ];
 
+/**
+ * Страницы услуг — из реестра, а не вручную: запись без sitemapPriority
+ * означает «страница ещё не готова», готовые URL обязаны быть в карте.
+ */
+const serviceRoutes: StaticRoute[] = services
+  .filter((s) => typeof s.sitemapPriority === 'number')
+  .map((s) => ({
+    path: s.path,
+    sources: [`src/app${s.path}`],
+    priority: s.sitemapPriority as number,
+    changeFrequency: 'weekly',
+  }));
+
 function entry(
   path: string,
   lastmod: string | null,
@@ -92,7 +106,7 @@ function entry(
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages: MetadataRoute.Sitemap = staticRoutes.map((route) =>
+  const pages: MetadataRoute.Sitemap = [...staticRoutes, ...serviceRoutes].map((route) =>
     entry(route.path, gitDate(route.sources), route.priority, route.changeFrequency),
   );
 

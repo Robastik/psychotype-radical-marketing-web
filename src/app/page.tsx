@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import { badgeServices } from "./services/registry";
 import { SoftwareApplicationJsonLd } from "./components/JsonLd";
 import { pageSeo } from "@/lib/seo";
 
@@ -54,6 +55,16 @@ export default function Home() {
 
           </div>
         </section>
+
+        {/* Инструменты: переключение между услугами — тот же ряд, что на лендингах */}
+        <nav className="container services-nav" aria-label="Инструменты eyeCARD">
+          <span className="technical-data services-nav-caption">Инструменты:</span>
+          {badgeServices.map((service) => (
+            <Link key={service.path} href={service.path} className="services-badge">
+              {service.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="container methodology-section">
 

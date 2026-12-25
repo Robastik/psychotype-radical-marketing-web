@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { menuServices } from "@/app/services/registry";
 
 export default function Footer() {
   return (
@@ -10,6 +11,16 @@ export default function Footer() {
             <span className="footer-tagline">ИИ-аналитика карточек товаров для продавцов маркетплейсов.</span>
           </div>
           <nav className="technical-data footer-nav" aria-label="Дополнительная навигация">
+            <div className="footer-nav-group">
+              <span className="footer-nav-title">Создание карточек</span>
+              <div className="footer-nav-links">
+                {menuServices.map((service) => (
+                  <Link key={service.path} href={service.path} className="footer-link">
+                    {service.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
             <div className="footer-nav-group">
               <span className="footer-nav-title">О нас</span>
               <div className="footer-nav-links">

@@ -3,9 +3,11 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { menuServices } from "@/app/services/registry";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isServicesOpen, setIsServicesOpen] = useState(false);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -20,14 +22,46 @@ export default function Header() {
             eyeCARD
           </span>
         </Link>
-        
+
         {/* Desktop Navigation */}
         <nav className="technical-data nav-menu desktop-nav">
+          <div
+            className="nav-dropdown"
+            onMouseEnter={() => setIsServicesOpen(true)}
+            onMouseLeave={() => setIsServicesOpen(false)}
+          >
+            <button
+              type="button"
+              className="nav-dropdown-trigger"
+              aria-expanded={isServicesOpen}
+              aria-haspopup="true"
+              onClick={() => setIsServicesOpen(!isServicesOpen)}
+            >
+              Создание карточек
+              <span className={`nav-dropdown-caret ${isServicesOpen ? "open" : ""}`} aria-hidden="true">▾</span>
+            </button>
+            {isServicesOpen && (
+              <div className="nav-dropdown-panel" role="menu">
+                {menuServices.map((service) => (
+                  <Link
+                    key={service.path}
+                    href={service.path}
+                    role="menuitem"
+                    className="nav-dropdown-item"
+                    onClick={() => setIsServicesOpen(false)}
+                  >
+                    <span className="nav-dropdown-item-title">{service.label}</span>
+                    <span className="nav-dropdown-item-desc">{service.title}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
           <Link href="/guide">Методический справочник</Link>
         </nav>
 
         {/* Hamburger Button - Mobile Only */}
-        <button 
+        <button
           className="hamburger-btn"
           onClick={toggleMenu}
           aria-label="Открыть меню"
@@ -45,6 +79,12 @@ export default function Header() {
       {/* Mobile Navigation Menu */}
       <div className={`mobile-nav-container ${isMenuOpen ? 'open' : ''}`}>
         <nav className="technical-data mobile-nav-menu">
+          <span className="mobile-nav-group">Создание карточек</span>
+          {menuServices.map((service) => (
+            <Link key={service.path} href={service.path} onClick={() => setIsMenuOpen(false)}>
+              {service.label}
+            </Link>
+          ))}
           <Link href="/guide" onClick={() => setIsMenuOpen(false)}>Методический справочник</Link>
         </nav>
       </div>
