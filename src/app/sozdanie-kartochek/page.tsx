@@ -22,6 +22,7 @@ export default function SozdanieKartochekPage() {
     <CommercialPageTemplate
       currentService="/sozdanie-kartochek"
       heroTitle={<>Создание карточек <span className="accent-text">под профиль покупателя</span></>}
+      heroImage="/hero-sozdanie.png"
       heroAlt="Создание карточек товаров по психологическому профилю аудитории | eyeCARD"
       heroDescription="Карточки, которые <span className='accent-text'>генерируются не «вообще»</span>, а под выбранный вами психологический профиль аудитории — собранный из позиционирования товара и реальных отзывов."
       breadcrumbs={[
