@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { menuServices } from "@/app/services/registry";
+import { menuServices, childServices } from "@/app/services/registry";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -42,18 +42,40 @@ export default function Header() {
             </button>
             {isServicesOpen && (
               <div className="nav-dropdown-panel" role="menu">
-                {menuServices.map((service) => (
-                  <Link
-                    key={service.path}
-                    href={service.path}
-                    role="menuitem"
-                    className="nav-dropdown-item"
-                    onClick={() => setIsServicesOpen(false)}
-                  >
-                    <span className="nav-dropdown-item-title">{service.label}</span>
-                    <span className="nav-dropdown-item-desc">{service.title}</span>
-                  </Link>
-                ))}
+                {menuServices.map((service) => {
+                  const children = childServices[service.path];
+                  const item = (
+                    <Link
+                      href={service.path}
+                      role="menuitem"
+                      className={`nav-dropdown-item${children ? " has-children" : ""}`}
+                      onClick={() => setIsServicesOpen(false)}
+                    >
+                      <span className="nav-dropdown-item-title">{service.label}</span>
+                      <span className="nav-dropdown-item-desc">{service.title}</span>
+                    </Link>
+                  );
+                  if (!children) return <React.Fragment key={service.path}>{item}</React.Fragment>;
+                  return (
+                    <div key={service.path} className="nav-dropdown-branch">
+                      {item}
+                      <div className="nav-submenu" role="menu">
+                        {children.map((child) => (
+                          <Link
+                            key={child.path}
+                            href={child.path}
+                            role="menuitem"
+                            className="nav-dropdown-item"
+                            onClick={() => setIsServicesOpen(false)}
+                          >
+                            <span className="nav-dropdown-item-title">{child.label}</span>
+                            <span className="nav-dropdown-item-desc">{child.title}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -81,9 +103,16 @@ export default function Header() {
         <nav className="technical-data mobile-nav-menu">
           <span className="mobile-nav-group">Создание карточек</span>
           {menuServices.map((service) => (
-            <Link key={service.path} href={service.path} onClick={() => setIsMenuOpen(false)}>
-              {service.label}
-            </Link>
+            <React.Fragment key={service.path}>
+              <Link href={service.path} onClick={() => setIsMenuOpen(false)}>
+                {service.label}
+              </Link>
+              {(childServices[service.path] ?? []).map((child) => (
+                <Link key={child.path} href={child.path} className="mobile-nav-sub" onClick={() => setIsMenuOpen(false)}>
+                  ↳ {child.label}
+                </Link>
+              ))}
+            </React.Fragment>
           ))}
           <Link href="/guide" onClick={() => setIsMenuOpen(false)}>Методический справочник</Link>
         </nav>

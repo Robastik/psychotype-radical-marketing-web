@@ -27,6 +27,8 @@ export interface ServiceEntry {
   inMenu: boolean;
   /** Показывать в ряду бейжей под hero на прочих лендингах. */
   inBadges: boolean;
+  /** Путь родительской услуги — в меню Header отображается её подпунктом. */
+  parent?: string;
   /** Приоритет для sitemap.ts; undefined — страница ещё не готова, в sitemap не идёт. */
   sitemapPriority?: number;
 }
@@ -52,6 +54,7 @@ export const services: ServiceEntry[] = [
     group: "create",
     inMenu: false,
     inBadges: false,
+    parent: "/sozdanie-kartochek",
     sitemapPriority: 0.85,
   },
   {
@@ -113,6 +116,12 @@ export const services: ServiceEntry[] = [
 
 /** Пункты выпадающего меню «Создание карточек». */
 export const menuServices = services.filter((s) => s.inMenu);
+
+/** Подпункты меню по пути родителя (задаётся полем parent). */
+export const childServices: Record<string, ServiceEntry[]> = {};
+for (const s of services) {
+  if (s.parent) (childServices[s.parent] ??= []).push(s);
+}
 
 /** Бейжи перехода между услугами под hero (текущая страница исключается на месте). */
 export const badgeServices = services.filter((s) => s.inBadges);

@@ -432,6 +432,53 @@ a:hover {
   font-weight: 400;
 }
 
+/* Ветка меню с подпунктами (hover-флаер вправо) */
+.nav-dropdown-branch {
+  position: relative;
+}
+
+.nav-dropdown-item.has-children {
+  position: relative;
+  padding-right: 26px;
+}
+
+.nav-dropdown-item.has-children::after {
+  content: "‹";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary, #6b7280);
+  font-size: 16px;
+}
+
+.nav-submenu {
+  position: absolute;
+  top: -7px;
+  right: 100%;
+  min-width: 280px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  padding: 8px;
+  z-index: 1003;
+}
+
+.nav-dropdown-branch:hover > .nav-submenu {
+  display: flex;
+}
+
+/* Подпункт в мобильном меню */
+.mobile-nav-sub {
+  padding-left: 18px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
 /* Группирующий заголовок в мобильном меню */
 .mobile-nav-group {
   display: block;
@@ -441,6 +488,146 @@ a:hover {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--text-secondary, #6b7280);
+}
+
+/* Ряды и варианты кнопок CTA (hero и финальный блок) */
+.cta-grid {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 14px;
+  justify-content: start;
+  margin-top: 8px;
+}
+
+.cta-grid-center {
+  justify-content: center;
+}
+
+/* Кнопки в ряду одинаковой высоты, выровнены по верхней линии */
+.cta-cell {
+  display: flex;
+}
+
+.cta-cell > .btn-primary,
+.cta-cell > .btn-secondary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cta-note-cell {
+  grid-row: 2;
+  align-self: start;
+  margin-top: 10px;
+}
+
+.cta-note-right {
+  grid-column: 2;
+}
+
+@media (max-width: 600px) {
+  .cta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-note-cell {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+
+.btn-secondary {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 32px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  background: transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.btn-sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+}
+
+.btn-soon {
+  cursor: default;
+  opacity: 0.75;
+}
+
+/* «Подписка на новости» с ховер-баланом мессенджеров */
+.subscribe-note {
+  position: relative;
+  display: inline-block;
+  outline: none;
+}
+
+.subscribe-label {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+  cursor: pointer;
+  border-bottom: 1px dashed transparent;
+}
+
+.subscribe-note:hover .subscribe-label,
+.subscribe-note:focus .subscribe-label {
+  border-bottom-color: var(--accent);
+}
+
+.subscribe-balloon {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  display: none;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  z-index: 20;
+}
+
+.subscribe-note:hover .subscribe-balloon,
+.subscribe-note:focus-within .subscribe-balloon {
+  display: flex;
+}
+
+.subscribe-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.subscribe-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--primary);
+}
+
+.subscribe-icon {
+  flex-shrink: 0;
+  color: var(--primary);
 }
 
 /* Ряд бейжей «другие услуги» под hero */
@@ -480,6 +667,70 @@ a:hover {
   color: var(--primary);
   font-weight: 700;
   background: rgba(37, 99, 235, 0.06);
+}
+
+/* Lead-карточка под рядом бейжей — постановка задачи страницы */
+.lead-section {
+  padding: 56px 24px 0;
+}
+
+.lead-block {
+  max-width: 880px;
+  padding: 30px 40px 26px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--primary);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+.lead-kicker {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lead-title {
+  margin-bottom: 18px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+
+.lead-text {
+  margin-bottom: 14px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-secondary, #4b5563);
+}
+
+.lead-text:first-of-type {
+  margin-top: 0;
+}
+
+.lead-text-last,
+.lead-text:last-of-type {
+  margin-bottom: 0;
+}
+
+.lead-text-first {
+  font-size: 17px;
+  color: var(--text-primary);
+}
+
+@media (max-width: 600px) {
+  .lead-block {
+    padding: 22px 20px 20px;
+  }
+
+  .lead-title {
+    font-size: 24px;
+  }
 }
 
 /* Mobile Menu Overlay */
@@ -997,6 +1248,27 @@ a:hover {
 .footer-tagline {
   font-size: 13px;
   color: var(--text-muted);
+}
+
+/* Telegram и ВКонтакте под слоганом (содержимое подписного балуна) */
+.footer-subscribe {
+  display: flex;
+  gap: 18px;
+  margin-top: 6px;
+}
+
+.footer-subscribe-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.footer-subscribe-item:hover {
+  color: var(--primary);
 }
 
 .footer-nav {

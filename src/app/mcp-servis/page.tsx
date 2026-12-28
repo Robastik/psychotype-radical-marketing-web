@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CommercialPageTemplate from "@/app/components/CommercialPageTemplate";
+import SubscribeBalloon from "@/app/components/SubscribeBalloon";
 import { pageSeo } from "@/lib/seo";
 
 export const metadata: Metadata = pageSeo({
@@ -75,8 +76,9 @@ export default function McpServisPage() {
         { title: "Семь линз: знакомство с радикалами покупателя", url: "/guide/sem-linz-znakomstvo-s-radikalami-pokupatelyami", description: "Что агент получает на выходе анализа." },
         { title: "Как читать визуальный паспорт", url: "/guide/kak-chitat-vizualnyy-pasport", description: "Структура ответа по элементам карточки." },
       ]}
-      ctaText="Начать в Telegram-боте"
-      ctaLink="https://t.me/eyeCARD_official"
+      ctaText="СКОРО"
+      ctaSoon
+      ctaNote={<SubscribeBalloon />}
     />
   );
 }

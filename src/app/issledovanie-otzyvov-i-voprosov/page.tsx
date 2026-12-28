@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CommercialPageTemplate from "@/app/components/CommercialPageTemplate";
+import SubscribeBalloon from "@/app/components/SubscribeBalloon";
 import { pageSeo } from "@/lib/seo";
 
 export const metadata: Metadata = pageSeo({
@@ -90,6 +91,9 @@ export default function IssledovanieOtzyvovPage() {
         { title: "Психографика в маркетинге: от VALS до Jobs To Be Done", url: "/guide/psihografika-v-marketinge-ot-vals-do-jobs-to-be-done", description: "Карта подходов к профилю покупателя — и место методики eyeCARD на ней." },
         { title: "Смешанные аудитории: один товар — несколько психик", url: "/guide/smeshannye-auditorii-odin-tovar-neskolko-psihik", description: "Почему отзывы на один товар пишут разные «люди» и что с этим делать." },
       ]}
+      ctaText="СКОРО"
+      ctaSoon
+      ctaNote={<SubscribeBalloon />}
     />
   );
 }

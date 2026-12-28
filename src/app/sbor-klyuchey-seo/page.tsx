@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CommercialPageTemplate from "@/app/components/CommercialPageTemplate";
+import SubscribeBalloon from "@/app/components/SubscribeBalloon";
 import { pageSeo } from "@/lib/seo";
 
 export const metadata: Metadata = pageSeo({
@@ -75,6 +76,9 @@ export default function SborKlyucheyPage() {
         { title: "ОСГУД и семантический дифференциал", url: "/guide/osgud-i-semanticheskiy-differentsial", description: "Как измерять смысловое расстояние до конкурентов." },
         { title: "Словарь формулировок evidence-блоков", url: "/guide/slovar-formulirovok-evidence-blokov", description: "Готовые формулировки-доказательства для текстов карточки." },
       ]}
+      ctaText="СКОРО"
+      ctaSoon
+      ctaNote={<SubscribeBalloon />}
     />
   );
 }

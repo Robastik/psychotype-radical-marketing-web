@@ -40,6 +40,8 @@ interface BreadcrumbItem {
 interface LeadBlock {
   title?: string;
   paragraphs: string[];
+  /** Надстрочная метка карточки; по умолчанию «Суть». */
+  kicker?: string;
 }
 
 interface ContentPoint {
@@ -92,6 +94,14 @@ interface CommercialPageTemplateProps {
   relatedArticles: RelatedArticle[];
   ctaText?: string;
   ctaLink?: string;
+  /** Функция ещё не запущена: вместо ссылки — некликабельная кнопка «СКОРО». */
+  ctaSoon?: boolean;
+  /** Вторая кнопка рядом с основной (hero и финальный CTA). Без href — некликабельная. */
+  ctaSecondary?: { text: string; sub?: string; href?: string };
+  /** Подпись финального CTA; по умолчанию — про расширение. */
+  finalCtaSubtitle?: string;
+  /** Дополнительная строка под рядом кнопок (например, подписка на новости). */
+  ctaNote?: React.ReactNode;
   breadcrumbs?: BreadcrumbItem[];
   /**
    * Уникальное наполнение под интент страницы. Без этих блоков любая новая
@@ -123,6 +133,10 @@ export default function CommercialPageTemplate({
   relatedArticles,
   ctaText = "Установить расширение",
   ctaLink = "https://chromewebstore.google.com/detail/eyecard/fdmglgodmnjklcbkdjmnlbphccjcppdp",
+  ctaSoon = false,
+  ctaSecondary,
+  finalCtaSubtitle,
+  ctaNote,
   breadcrumbs,
   lead,
   sections,
@@ -132,6 +146,48 @@ export default function CommercialPageTemplate({
   sources,
   currentService,
 }: CommercialPageTemplateProps) {
+  /** Ряд кнопок под hero и в финальном CTA: основная + опциональная вторая. */
+  const renderCtaRow = (big = false) => {
+    const primaryStyle = big ? { padding: "16px 48px" } : undefined;
+    const primary = ctaSoon ? (
+      <span className="btn-primary btn-soon" style={primaryStyle}>
+        {ctaText}
+      </span>
+    ) : ctaLink.startsWith("/") ? (
+      <Link href={ctaLink} className="btn-primary" style={primaryStyle}>
+        {ctaText}
+      </Link>
+    ) : (
+      <a href={ctaLink} target="_blank" rel="noopener noreferrer" className="btn-primary" style={primaryStyle}>
+        {ctaText}
+      </a>
+    );
+    const secondary = ctaSecondary && (
+      ctaSecondary.href ? (
+        <Link href={ctaSecondary.href} className="btn-secondary" style={primaryStyle}>
+          <span>{ctaSecondary.text}</span>
+          {ctaSecondary.sub && <span className="btn-sub technical-data">{ctaSecondary.sub}</span>}
+        </Link>
+      ) : (
+        <span className="btn-secondary btn-soon" style={primaryStyle}>
+          <span>{ctaSecondary.text}</span>
+          {ctaSecondary.sub && <span className="btn-sub technical-data">{ctaSecondary.sub}</span>}
+        </span>
+      )
+    );
+    // Сетка: основная и вторая кнопки в первой строке; ctaNote — во второй,
+    // строго под второй кнопкой (если её нет — под первой).
+    return (
+      <div className={`cta-grid${big ? " cta-grid-center" : ""}`}>
+        <div className="cta-cell">{primary}</div>
+        {secondary && <div className="cta-cell">{secondary}</div>}
+        {ctaNote && (
+          <div className={`cta-cell cta-note-cell${secondary ? " cta-note-right" : ""}`}>{ctaNote}</div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="page-wrapper">
       <Header />
@@ -148,9 +204,7 @@ export default function CommercialPageTemplate({
               </h1>
               <div className="hero-description">
                 <p className="hero-text" dangerouslySetInnerHTML={{ __html: heroDescription }} />
-                <a href={ctaLink} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  {ctaText}
-                </a>
+                {renderCtaRow()}
               </div>
             </div>
             <div className="hero-image-wrapper">
@@ -179,17 +233,14 @@ export default function CommercialPageTemplate({
 
         {/* Lead — постановка задачи под интент страницы */}
         {lead && (
-          <section className="container" style={{ padding: "72px 24px 0" }}>
-            <div style={{ maxWidth: "820px" }}>
-              {lead.title && (
-                <h2 className="section-title" style={{ marginBottom: "20px" }}>
-                  {lead.title}
-                </h2>
-              )}
+          <section className="container lead-section">
+            <div className="lead-block">
+              <span className="technical-data lead-kicker">{lead.kicker ?? "Суть"}</span>
+              {lead.title && <h2 className="lead-title">{lead.title}</h2>}
               {lead.paragraphs.map((text, index) => (
                 <p
                   key={index}
-                  style={{ fontSize: "17px", lineHeight: "1.7", color: "var(--text-primary)", marginBottom: "16px" }}
+                  className={`lead-text${index === 0 ? " lead-text-first" : ""}`}
                 >
                   {text}
                 </p>
@@ -465,11 +516,9 @@ export default function CommercialPageTemplate({
             Готовы <span className="accent-text">улучшить</span> свои карточки?
           </h2>
           <p style={{ fontSize: "18px", marginBottom: "32px", color: "rgba(255,255,255,0.7)", maxWidth: "600px", margin: "0 auto 32px" }}>
-            Установите расширение eyeCARD и начните анализ прямо сейчас
+            {finalCtaSubtitle ?? "Установите расширение eyeCARD и начните анализ прямо сейчас"}
           </p>
-          <a href={ctaLink} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ padding: "16px 48px" }}>
-            {ctaText}
-          </a>
+          {renderCtaRow(true)}
         </section>
       </main>
 

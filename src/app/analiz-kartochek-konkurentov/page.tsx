@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CommercialPageTemplate from "@/app/components/CommercialPageTemplate";
+import SubscribeBalloon from "@/app/components/SubscribeBalloon";
 import { pageSeo } from "@/lib/seo";
 
 export const metadata: Metadata = pageSeo({
@@ -77,6 +78,9 @@ export default function AnalizKartochekKonkurentovPage() {
         { title: "Паспорт как инструмент аудита выдачи", url: "/guide/pasport-kak-instrument-audita-vydachi", description: "Единый стандарт разбора карточек конкурентов." },
         { title: "Блок «Архетипы»: основной, оттеночный, радар", url: "/guide/blok-arhetipy-osnovnoy-ottenochnyy-radar", description: "Структура позиционирования, по которой сравниваются карточки." },
       ]}
+      ctaText="СКОРО"
+      ctaSoon
+      ctaNote={<SubscribeBalloon />}
     />
   );
 }

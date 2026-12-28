@@ -1,5 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { menuServices } from "@/app/services/registry";
+import { subscribeItems } from "@/app/components/SubscribeBalloon";
 
 export default function Footer() {
   return (
@@ -9,6 +11,20 @@ export default function Footer() {
           <div className="footer-brand">
             <span className="technical-data footer-logo">eyeCARD</span>
             <span className="footer-tagline">ИИ-аналитика карточек товаров для продавцов маркетплейсов.</span>
+            <div className="footer-subscribe technical-data" aria-label="Мы в мессенджерах">
+              {subscribeItems.map((item) => (
+                <a key={item.icon} href={item.href} className="footer-subscribe-item">
+                  <Image
+                    src={item.icon === "telegram" ? "/icons/telegram.png" : "/icons/vk.png"}
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="subscribe-icon"
+                  />
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </div>
           </div>
           <nav className="technical-data footer-nav" aria-label="Дополнительная навигация">
             <div className="footer-nav-group">

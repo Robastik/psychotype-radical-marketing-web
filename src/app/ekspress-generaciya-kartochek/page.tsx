@@ -19,7 +19,7 @@ export default function EkspressGeneraciyaPage() {
   return (
     <CommercialPageTemplate
       currentService="/ekspress-generaciya-kartochek"
-      heroTitle={<>Экспресс-генерация: карточка <span className="accent-text">под тягу аудитории</span></>}
+      heroTitle={<>Экспресс-генерация: карточка <span className="accent-text">под аудиторию</span></>}
       heroAlt="Экспресс-генерация карточек товаров по аудитории | eyeCARD"
       heroDescription="Товар уже притягивает определённых покупателей. eyeCARD определяет <span className='accent-text'>естественную гравитацию</span> карточки, собирает профили и генерирует варианты — без долгого исследования конкурентов."
       breadcrumbs={[
@@ -69,6 +69,9 @@ export default function EkspressGeneraciyaPage() {
         { title: "Экспресс-диагностика покупателя по отзывам", url: "/guide/ekspress-diagnostika-pokupatelya-po-otzyvam", description: "Как по коротким сигналам определить радикал покупателя." },
         { title: "Психотип — не диагноз, а способ видеть мир", url: "/guide/psihotip-ne-diagnoz-a-sposob-videt-mir", description: "Базовое понятие, на котором держатся профили генерации." },
       ]}
+      ctaText="Начать"
+      ctaLink="/ekspress-generaciya"
+      finalCtaSubtitle="Создайте карточки для покупателей вашего товара"
     />
   );
 }
