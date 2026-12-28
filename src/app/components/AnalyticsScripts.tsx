@@ -7,23 +7,33 @@ const GA_ID = "G-JLVE7DW2ML";
 const METRIKA_ID = "111669639";
 
 export default function AnalyticsScripts() {
-  // Событие «переход к установке расширения»: клик по ссылке на Chrome Web Store.
-  // Делегирование ловит все такие ссылки на сайте, включая лендинги и будущие.
+  // Делегирование ловит все подходящие ссылки на сайте, включая лендинги и будущие.
+  // 1) «переход к установке расширения» — клик по ссылке на Chrome Web Store;
+  // 2) «клик по подписке на новости» — строки Telegram/ВК в балунах и футере.
   useEffect(() => {
     const STORE = "chromewebstore.google.com";
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement | null)?.closest?.("a");
       if (!a) return;
       const href = a.getAttribute("href") || "";
-      if (!href.includes(STORE)) return;
-      const params = {
+      const w = window as unknown as { gtag?: (...args: unknown[]) => void; ym?: (...args: unknown[]) => void };
+      const base = {
         link_url: href,
         page_path: location.pathname,
         cta_text: (a.textContent || "").trim().slice(0, 60),
       };
-      const w = window as unknown as { gtag?: (...args: unknown[]) => void; ym?: (...args: unknown[]) => void };
-      if (typeof w.gtag === "function") w.gtag("event", "install_extension_click", params);
-      if (typeof w.ym === "function") w.ym(METRIKA_ID, "reachGoal", "install_extension_click");
+      if (href.includes(STORE)) {
+        if (typeof w.gtag === "function") w.gtag("event", "install_extension_click", base);
+        if (typeof w.ym === "function") w.ym(METRIKA_ID, "reachGoal", "install_extension_click");
+        return;
+      }
+      const cls = a.className || "";
+      if (cls.includes("subscribe-item") || cls.includes("footer-subscribe-item")) {
+        const channel = href.includes("t.me") ? "telegram" : href.includes("vk") ? "vk" : "other";
+        const params = { ...base, channel };
+        if (typeof w.gtag === "function") w.gtag("event", "subscribe_channel_click", params);
+        if (typeof w.ym === "function") w.ym(METRIKA_ID, "reachGoal", "subscribe_channel_click");
+      }
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
