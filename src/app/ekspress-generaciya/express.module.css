@@ -1,0 +1,1111 @@
+/*
+ * Макет «/ekspress-generaciya» — Expert Terminal (docs/EXPRESS-WEB-UI.md §2, §7).
+ * Светлая часть: .card / --bg-primary; тёмный дашборд результатов: --deep-ink.
+ * Одна колонка ~760px; мобильное стакивание на 640px.
+ */
+
+.wrap {
+  flex: 1;
+  background-color: var(--bg-primary);
+  padding: 56px 24px 96px;
+}
+
+.col {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ── Шапка страницы ─────────────────────────────────────────────── */
+.head {
+  margin-bottom: 28px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusTag {
+  composes: mono;
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.sub {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* Ненавязчивая строка канала (§3): ничего не блокирует */
+.channelRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 14px 0 0;
+}
+
+.channelLink {
+  composes: mono;
+  font-size: 12px;
+  color: var(--primary);
+  border-bottom: 1px dashed var(--signal-silver);
+  cursor: pointer;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  padding: 0;
+}
+
+/* ── Аккордеон (§7) ─────────────────────────────────────────────── */
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.stepSummary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  position: relative;
+  /* progress-fill кнопки-заголовка (§7.3) */
+  --progress: 0%;
+  --progress-color: rgba(102, 153, 255, 0.14);
+  background-image: linear-gradient(to right, var(--progress-color) var(--progress), transparent var(--progress));
+  transition: background-color 0.2s ease;
+}
+
+.stepSummary::-webkit-details-marker {
+  display: none;
+}
+
+.stepNum {
+  composes: mono;
+  font-size: 12px;
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #fff;
+}
+
+.stepTitle {
+  font-size: 16px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.stateActive .stepTitle {
+  color: var(--accent);
+}
+
+.stateCompleted .stepTitle {
+  color: var(--status-success);
+}
+
+.stateInactive .stepTitle {
+  color: var(--text-muted);
+}
+
+.stateActive .stepNum {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stateCompleted .stepNum {
+  border-color: var(--status-success);
+  color: var(--status-success);
+}
+
+.chevron {
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.step[data-open="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.pulse {
+  animation: safePulse 1.5s infinite ease-in-out;
+}
+
+@keyframes safePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.stepBody {
+  padding: 4px 20px 22px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* read-only после завершения шага */
+.readonly {
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* ── Шаг 1 · Товар ──────────────────────────────────────────────── */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.dropzone {
+  border: 1.5px dashed var(--signal-silver);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dropzone:hover,
+.dropzoneDrag {
+  border-color: var(--accent);
+  background-color: oklch(97% 0.01 60);
+}
+
+.dzHint {
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+.previews {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.thumb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: #0006;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumbDel {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.req {
+  color: var(--accent);
+}
+
+.input,
+.textarea {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text-primary);
+}
+
+.input:focus,
+.textarea:focus {
+  outline: 2px solid oklch(60% 0.11 252);
+  outline-offset: 1px;
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.counter {
+  composes: mono;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 14px;
+}
+
+/* демо-счётчик функции (§6) над кнопкой запуска */
+.quota {
+  composes: mono;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.quotaNum {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.formErr {
+  color: var(--status-error);
+  font-size: 13px;
+}
+
+/* ── Кнопки ─────────────────────────────────────────────────────── */
+.btn {
+  composes: mono;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 14px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.05s ease;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* кнопки запуска — как .btn-primary на основных страницах сайта */
+.btnRun {
+  background: var(--primary);
+  color: #fff;
+  width: 100%;
+  font-size: 15px;
+}
+
+.btnGo {
+  background: var(--primary);
+  color: #fff;
+  width: 100%;
+  font-size: 15px;
+}
+
+.btnGhost {
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--primary);
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+.btnPrice {
+  composes: mono;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* ── Шаг 2 · Гравитация ─────────────────────────────────────────── */
+.statusWindow {
+  composes: mono;
+  background: var(--deep-ink);
+  color: #e6e9f2;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-top: 16px;
+  font-size: 13px;
+  min-height: 74px;
+}
+
+.statusLine {
+  opacity: 0.65;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusActiveLine {
+  font-weight: 700;
+  opacity: 1;
+  color: #fff;
+}
+
+.statusErr {
+  color: oklch(70% 0.19 25);
+  font-weight: 700;
+}
+
+.statusDim {
+  opacity: 0.45;
+  font-size: 12px;
+}
+
+.retryRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.progressTrack {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-color);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.varGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.varHeadline {
+  composes: mono;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 22px;
+}
+
+.varCard {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.varCardSelected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.varCardLocked {
+  background: var(--bg-primary);
+}
+
+.varTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.varCheck {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.varCheckLocked {
+  cursor: not-allowed;
+}
+
+.faceTag {
+  composes: mono;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 2px 10px;
+  background: #fff;
+}
+
+.faceTagMain::after {
+  content: " · основной";
+  color: var(--status-success);
+}
+
+/* смежный: корона внутри бейджа, тултип «После первой оплаты» */
+.faceTagLocked {
+  position: relative;
+  background: var(--bg-primary);
+  border-style: dashed;
+  cursor: help;
+}
+
+.varMatch {
+  composes: mono;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.varPrice {
+  composes: mono;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.lockBadge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  cursor: help;
+}
+
+/* hover-тултип «После первой оплаты» (§4) */
+.tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: 240px;
+  background: var(--deep-ink);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 5;
+}
+
+.lockBadge:hover .tip,
+.faceTagLocked:hover .tip {
+  opacity: 1;
+}
+
+.vrow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  padding: 3px 0;
+}
+
+.vrowLabel {
+  composes: mono;
+  flex-shrink: 0;
+  min-width: 118px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  padding-top: 1px;
+}
+
+.vrowValue {
+  flex: 1;
+}
+
+.inlineEdit {
+  font: inherit;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.editBtn {
+  composes: mono;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.editBtn:hover {
+  color: var(--primary);
+}
+
+.reasonToggle {
+  composes: mono;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 4px 0 0;
+}
+
+.reasonToggle:hover {
+  color: var(--primary);
+}
+
+.reasonText {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  border-left: 2px solid var(--border-color);
+  padding: 6px 0 6px 12px;
+  margin-top: 6px;
+}
+
+.selectSummary {
+  composes: mono;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 14px 0 8px;
+}
+
+/* ── Шаг 3 · Карточки (тёмный дашборд --deep-ink) ──────────────── */
+.dash {
+  composes: stepBody;
+  background: var(--deep-ink);
+  color: #e8ebf3;
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding: 20px;
+}
+
+.group {
+  background: oklch(29% 0.04 252);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.groupTitle {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.attemptTag {
+  composes: mono;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-full);
+  padding: 2px 8px;
+}
+
+.groupBody {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+/* краткий мотив над изображением (§5) */
+.motifShort {
+  composes: mono;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: oklch(78% 0.13 252);
+  margin-bottom: 6px;
+}
+
+/* веер-стек генераций */
+/* чуть шире кнопки «↻ Повторить», чтобы повтор стоял под изображением */
+.fan {
+  position: relative;
+  width: 244px;
+  aspect-ratio: 3 / 4;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.fanFrame {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.fanImg {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px;
+  color: #fff;
+  font-size: 12px;
+  cursor: zoom-in;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+}
+
+.fanGlyph {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 44px;
+  opacity: 0.85;
+}
+
+.fanCaption {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+  padding: 5px 7px;
+}
+
+.fanNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 244px;
+  max-width: 100%;
+  margin-top: 8px;
+}
+
+.fanNavBtns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fanNavBtn {
+  composes: mono;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.fanNavBtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.fanCount {
+  composes: mono;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* сводка позиционирования над описанием (вместо бейджей) */
+.posSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: oklch(23% 0.035 252);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.prow {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.prowLabel {
+  composes: mono;
+  flex-shrink: 0;
+  min-width: 92px;
+  font-size: 10.5px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.groupSide {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* сгенерированное маркетинговое описание */
+.descBlock {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #dfe4f0;
+  background: oklch(23% 0.035 252);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+
+/* свёрнуто: 4 строки + градиентная маска (как collapsed-тексты в расширении) */
+.descClamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  position: relative;
+}
+
+.promptRow {
+  composes: mono;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.copyBtn {
+  composes: mono;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #dfe4f0;
+  border-radius: 5px;
+  font-size: 11px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+.copyBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.groupActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* «промпт: копировать» — под кнопкой повтора в колонке изображения */
+.copyUnderFan {
+  margin-top: 6px;
+}
+
+.btnDark {
+  composes: mono;
+  position: relative;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #e8ebf3;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btnDark:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btnDarkPaid {
+  cursor: not-allowed;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.btnDarkPaid:hover {
+  background: none;
+}
+
+.dashFoot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* «+» между «Скачать всё» и «Куда: …» — скачать и получить в мессенджер */
+.plusSep {
+  composes: mono;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* мосты и мягкая строка (§5) */
+.bridges {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bridgeLink {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.softMsg {
+  composes: mono;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 10px;
+}
+
+/* ── Лайтбокс ───────────────────────────────────────────────────── */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 20, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  cursor: zoom-out;
+  padding: 24px;
+}
+
+.lightboxInner {
+  width: min(420px, 86vw);
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Модалка выбора канала (§1: без «войти») ────────────────────── */
+.modalBack {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: 24px;
+}
+
+.modal {
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 28px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--shadow-lift);
+}
+
+.modalTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.modalText {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.chanBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chanBtn {
+  composes: btn;
+  justify-content: flex-start;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.chanBtn:hover {
+  border-color: var(--primary);
+}
+
+.chanIcon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.chanDone {
+  composes: mono;
+  color: var(--status-success);
+  font-size: 12px;
+}
+
+.modalClose {
+  margin-top: 14px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ссылки мостов живут на тёмном дашборде — осветляем кобальт */
+.dash .bridgeLink,
+.dash .channelLink {
+  color: oklch(78% 0.13 252);
+}
+
+.dash .softMsg {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ── Отладочная строка макета ──────────────────────────────────── */
+.debugRow {
+  composes: mono;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 28px;
+  padding: 12px 16px;
+  border: 1px dashed var(--signal-silver);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.debugRow label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* ── Мобильное стакивание ───────────────────────────────────────── */
+@media (max-width: 640px) {
+  .wrap {
+    padding: 32px 16px 64px;
+  }
+
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
+
+  .vrow {
+    flex-wrap: wrap;
+  }
+
+  .vrowLabel {
+    min-width: 100%;
+  }
+
+  .fan {
+    margin: 0 auto;
+  }
+
+  .stepSummary {
+    padding: 14px 14px;
+  }
+
+  .stepBody {
+    padding: 4px 14px 18px;
+  }
+}

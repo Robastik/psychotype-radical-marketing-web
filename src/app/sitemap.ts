@@ -69,6 +69,7 @@ const staticRoutes: StaticRoute[] = [
   { path: '/infografika', sources: ['src/app/infografika'], priority: 0.7, changeFrequency: 'weekly' },
   { path: '/guide', sources: ['src/app/guide/page.tsx'], priority: 0.8, changeFrequency: 'weekly' },
   { path: '/odin-tovar-6-auditoriy', sources: ['src/app/odin-tovar-6-auditoriy'], priority: 0.8, changeFrequency: 'weekly' },
+  { path: '/zakaz-integratsii', sources: ['src/app/zakaz-integratsii'], priority: 0.8, changeFrequency: 'monthly' },
   { path: '/support', sources: ['src/app/support'], priority: 0.4, changeFrequency: 'monthly' },
   { path: '/terms', sources: ['src/app/terms'], priority: 0.2, changeFrequency: 'yearly' },
   { path: '/privacy', sources: ['src/app/privacy'], priority: 0.2, changeFrequency: 'yearly' },
