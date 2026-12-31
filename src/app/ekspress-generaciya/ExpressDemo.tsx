@@ -757,7 +757,7 @@ function VariantCard({
         ) : (
           <span className={`${styles.faceTag} ${!v.adjacent ? styles.faceTagMain : ""}`}>{shown.face}</span>
         )}
-        <span className={styles.varMatch}>{shown.match}%</span>
+        {/* match % убран: в экспрессе оценки не считаем — только порядок выдачи и метка смежности */}
         <span className={styles.varPrice}>{shown.price} 🪙</span>
       </div>
       {EDIT_ROWS.map(({ field, label }) => {
