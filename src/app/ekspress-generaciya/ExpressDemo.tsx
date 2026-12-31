@@ -128,6 +128,9 @@ export default function ExpressDemo() {
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(DRAFT_KEY);
+      // Статический экспорт: черновик подтягиваем пост-маунт (ленивый useState читал бы
+      // window при сборке и дал бы hydration mismatch). Осознанное исключение правила.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (raw) setDraft({ ...EMPTY_DRAFT, ...JSON.parse(raw) });
     } catch {
       /* приватный режим / мусор — стартуем с чистой формы */
@@ -282,7 +285,7 @@ export default function ExpressDemo() {
     if (!last) return;
     const next: Generation = {
       ...last,
-      id: `${v.id}_${mine.length + 1}_${Date.now()}`,
+      id: `r_${v.id}_${mine.length + 1}`, // префикс r_ — повтор; уникален счётчиком попыток
       attempt: mine.length + 1,
       palette: [last.palette[1], last.palette[0]],
       glyph: ["◈", "✺", "❖"][mine.length % 3],
